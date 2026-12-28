@@ -70,6 +70,7 @@ footer .ink { position: relative; }
 #health i { background: linear-gradient(#ff9a8f 0 24%, #ee3b3b 24% 66%, #ad1c30 66%); transition: width .1s; }
 #health b { position: absolute; inset: 0; text-align: center; color: #fff; font: 900 23px/26px "Marker Felt", "Chalkboard SE", "Comic Sans MS", sans-serif; -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
 #guide { position: absolute; left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 150px); width: max-content; max-width: min(90vw, 360px); margin: 0; padding: 6px 16px; transform: translateX(-50%) rotate(-.8deg); text-align: center; text-wrap: balance; font-size: 17px; line-height: 1.4; background: var(--card); border: 4px solid var(--ink); border-radius: 22px 18px 24px 16px; pointer-events: none; }
+[dir="ltr"] #guide { max-width: min(94vw, 370px); padding: 6px 13px; font-size: 15px; line-height: 1.35; }
 #guide.soft { border-width: 3px; background: #fff3d6d9; animation: pop .38s cubic-bezier(.34, 1.56, .64, 1); }
 
 /* After a level: stars, the piece of the world that got its colours, and one big button. */
@@ -79,6 +80,7 @@ footer .ink { position: relative; }
 #won .frame { width: min(62vw, 34dvh, 270px); animation: pop .38s cubic-bezier(.34, 1.56, .64, 1); }
 #won .row { align-items: center; gap: 18px; direction: ltr; margin-top: 4px; }
 #next { width: 116px; height: 116px; padding: 21px; background: #9cc955; animation: pop .38s cubic-bezier(.34, 1.56, .64, 1) .12s backwards; }
+#won.resting :is(.row, #double) { visibility: hidden; } #won.resting #next { animation: none; } /* an ad is coming */
 #won-stars .star { width: 66px; height: 66px; } #won-stars .star:nth-child(2) { margin-top: -12px; }
 #won-gems .gem, #won-rare { display: flex; align-items: center; gap: 7px; padding: 3px 16px; font-size: 23px; background: var(--card); border: 4px solid var(--ink); border-radius: 20px 23px 18px 22px; animation: pop .38s cubic-bezier(.34, 1.56, .64, 1) .55s backwards; }
 #won-gems .gem { direction: ltr; } #won-gems .gem::before { width: 26px; height: 26px; }
@@ -112,6 +114,8 @@ footer .ink { position: relative; }
 .door.small { grid-column: span 4; flex-direction: column; gap: 1px; min-height: 0; font-size: 15px; }
 .four .door.small { grid-column: span 3; padding-inline: 2px; }
 .door.small svg { width: 34px; height: 34px; }
+[dir="ltr"] .door.small { font-size: min(13px, 3.3vw); letter-spacing: -.02em; }
+:lang(ko) { word-break: keep-all; } :lang(ja) { word-break: auto-phrase; }
 #play { background: #9cc955; } #to-map { background: #8fd3e8; } #to-wardrobe { background: #f7a8bd; } #to-album { background: #fbcf5b; } #to-shop { background: #f5a55e; }
 .shut-door { background: #d9cfb8; } .shut-door svg { opacity: .4; }
 
@@ -134,16 +138,16 @@ h2 { margin: 0; font-size: 21px; }
 @keyframes beat { 50% { transform: scale(1.18); } }
 .spot.boss { width: 19%; background: #f58a7e; } .spot.boss:disabled { background: #e6ddcb; } .spot.boss img { width: 86%; margin-top: -30%; } .spot.boss b { position: absolute; bottom: 8%; -webkit-text-stroke: 5px #fffaf0; paint-order: stroke fill; }
 .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
-#rares { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#rares { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; font-size: 16px; line-height: 1.25; background: #fffaf0; border: 4px solid var(--ink); border-radius: 18px 14px 20px 13px; }
 #hats .card { box-shadow: 0 5px 0 var(--ink); }
 .card.on { background: #bfe59a; }
 .card b { font-size: 17px; } .gem { display: inline-flex; align-items: center; gap: 4px; direction: ltr; }
 .doll { position: relative; width: min(27vw, 13dvh, 118px); aspect-ratio: 1; margin-top: 8px; } .doll img { position: absolute; inset: 0; width: 100%; } .doll .tall { inset: -25% 0 0 0; } .doll .shades { transform: translateY(9%); }
-#rares .card { font-size: 12px; } #rares img { width: 84%; } #rares small { font-size: 10px; opacity: .65; text-align: center; }
+#rares .card { font-size: 12px; text-align: center; hyphens: auto; } #rares img { width: 84%; } #rares small { font-size: 10px; opacity: .65; text-align: center; }
 .unknown { background: #e6ddcb; } .unknown img { filter: brightness(0); opacity: .22; }
 /* The shop: two bundles across the whole page, three heaps of gems below. */
-#shop p { text-align: center; } #shop-says { min-height: 1.5em; margin: 6px 0 0; } #no-breaks { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+#shop p { text-align: center; text-wrap: balance; } #shop-says { min-height: 1.5em; margin: 6px 0 0; } #no-breaks { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
 #deals { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 8px; }
 #deals .deal { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: center; gap: 2px 10px; width: 100%; min-height: 118px; padding: 6px 10px; background: #fbcf5b; } #deals .heroes { background: #b9a3ec; }
 .dolls { display: flex; grid-row: span 2; align-self: center; } .dolls .doll { width: min(16vw, 68px); margin: 14px 0 0; } .starter .doll { width: min(23vw, 92px); }
@@ -155,7 +159,7 @@ h2 { margin: 0; font-size: 21px; }
 #packs .tag { max-width: 100%; padding-inline: 6px; font-size: min(17px, 4.1vw); }
 .tag { direction: ltr; color: var(--ink); background: #9cc955; border: 3px solid var(--ink); border-radius: 13px 16px 12px 15px; }
 .heap { display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; width: 80px; height: 62px; } .heap i { width: 24px; height: 24px; margin: -3px -2px; background: var(--gem) center/contain no-repeat; }
-#packs em { position: absolute; top: -14px; padding: 0 9px; font-size: 13px; font-style: normal; background: #f58a7e; border: 3px solid var(--ink); border-radius: 11px; transform: rotate(4deg); }
+#packs em { position: absolute; top: -14px; padding: 0 9px; font-size: 13px; font-style: normal; white-space: nowrap; background: #f58a7e; border: 3px solid var(--ink); border-radius: 11px; transform: rotate(4deg); }
 .plain { display: block; margin: 18px auto 0; padding: 9px 18px; background: #fff; border: 3px solid var(--ink); border-radius: 14px; }
 #shop .small-print { margin: 10px 0 0; font-size: 12px; opacity: .75; }
 /* Everything an ad pays for looks the same. */
@@ -179,6 +183,10 @@ dialog p { margin: 6px 0 14px; font-size: 14px; font-weight: 600; }
 #book canvas { flex: none; width: 60px; height: 60px; }
 #fresh { display: block; width: 100%; padding: 11px; color: inherit; text-align: center; text-decoration: none; background: #fff; border: 3px solid var(--ink); border-radius: 14px; }
 #fresh { margin-top: 14px; }
+#tongue { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; margin: 14px 0 10px; padding: 9px; background: #8fd3e8; border: 3px solid var(--ink); border-radius: 14px; }
+#tongue svg { width: 28px; height: 28px; fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+#tongues .shut { width: 48px; height: 48px; flex: none; } #tongues .cards { gap: 9px; }
+#tongues .cards button { min-height: 48px; padding: 6px; font-size: 16px; line-height: 1.2; background: #fffaf0; border: 3px solid var(--ink); border-radius: 14px 17px 13px 16px; } #tongues [aria-current="true"] { background: #bfe59a; }
 #privacy { display: block; margin-top: 6px; padding: 10px; color: inherit; text-align: center; font-size: 14px; }
 #over, #spent, #treat, #fake-ad { width: min(84vw, 330px); text-align: center; }
 #over[open], #spent[open] { animation: pop .38s cubic-bezier(.34, 1.56, .64, 1); }

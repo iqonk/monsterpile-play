@@ -2,7 +2,7 @@
 import { keep, kept } from "./phone.js";
 
 const KEY = "monsterpile2";
-const fresh = () => ({ v: 4, gems: 15, sound: true, bed: true, buzz: true, levels: {}, met: {}, run: null, endlessBest: 0, hat: null, hats: [], rares: {}, lastRare: 0, boughtGems: 0, paid: [], restored: false });
+const fresh = () => ({ v: 4, gems: 15, sound: true, bed: true, buzz: true, levels: {}, met: {}, run: null, endlessBest: 0, hat: null, hats: [], rares: {}, lastRare: 0, boughtGems: 0, paid: [], restored: false, sinceAd: 0, lang: null });
 
 async function load() {
   try {
@@ -29,8 +29,8 @@ export function record(id, field) {
 }
 // The levels from the beginning. The settings stay, and so does everything that may have cost money.
 export function newPlayer() {
-  const { sound, bed, buzz, hat, hats, boughtGems, paid, restored } = store, begin = fresh();
-  Object.assign(store, begin, { sound, bed, buzz, hat, hats, boughtGems, paid, restored, gems: begin.gems + boughtGems });
+  const { sound, bed, buzz, lang, hat, hats, boughtGems, paid, restored } = store, begin = fresh();
+  Object.assign(store, begin, { sound, bed, buzz, lang, hat, hats, boughtGems, paid, restored, gems: begin.gems + boughtGems });
   delete store.hype;
   save();
 }

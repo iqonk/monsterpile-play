@@ -3,6 +3,7 @@ import { coverersOf, frogPlace, inflateLeft, isFree, isInflated, nextMeal, place
 import { GULP, PUFF, RADIUS } from "./geometry.js";
 import { createPaint } from "./paint.js";
 import { createRopes } from "./ropes.js";
+import { T } from "./words.js";
 
 const INK = "#2b2430", PAPER = "#fffaf0";
 const RIM = 8; // sticker edge, in art pixels: it cuts every monster out from the one under it
@@ -106,7 +107,7 @@ export function createView(canvas, sound, { meterAt, filled, bossHit }) {
   let W = 0, H = 0, dpr = 1, unit = 60, floor = 0;
   let level = null, game = null, actors = new Map(), order = [];
   let bits = [], queue = [], now = 0, freeze = 0, shake = 0, hinted = null, party = null, finger = null, settled = 0, tally = null;
-  let boss = null, rare = null, hat = null, away = { top: 0, bottom: 0 }, slashes = [];
+  let boss = null, rare = null, hat = null, away = { top: 0, bottom: 0 }, spoken = 0, slashes = [];
   let drops = [], hot = false, flames = 0, helped = true, nextBubble = 2, cam = { hold: 0, z: 1, x: 0, y: 0 };
   let blasts = [];
   const paint = createPaint();
@@ -129,9 +130,10 @@ export function createView(canvas, sound, { meterAt, filled, bossHit }) {
     const low = Math.min(...level.monsters.map((m) => m.y));
     const left = Math.min(...xs), right = Math.max(...xs);
     const size = boss ? Math.min(W * 0.4, H * (H < 640 ? 0.145 : 0.185), 190) : 0;
-    const roomTop = away.top || (level.guide ? 224 : 152) + (boss ? size * 1.22 : 0), roomBottom = away.bottom || 122;
-    if (boss) Object.assign(boss, { x: W / 2, y: (level.guide ? 236 : 160) + size * 0.8, size });
-    unit = Math.min((W - 20) / (right - left), (H - roomTop - roomBottom) / (top - low + RADIUS), 88);
+    const ceiling = level.guide ? Math.max(224, spoken) : 152; // under the line of text, which is longer in some languages
+    const roomTop = away.top || ceiling + (boss ? size * 1.22 : 0), roomBottom = away.bottom || 122;
+    if (boss) Object.assign(boss, { x: W / 2, y: ceiling + (level.guide ? 12 : 8) + size * 0.8, size });
+    unit = Math.max(8, Math.min((W - 20) / (right - left), (H - roomTop - roomBottom) / (top - low + RADIUS), 88)); // never below zero, however short the window (Android can split the screen)
     const height = (top - low + RADIUS) * unit;
     floor = roomTop + (H - roomTop - roomBottom + height) / 2;
     onPage = (p) => ({ x: W / 2 + (p.x - (left + right) / 2) * unit, y: floor - (p.y - low + RADIUS) * unit });
@@ -155,7 +157,7 @@ export function createView(canvas, sound, { meterAt, filled, bossHit }) {
 
   // `help`: the first levels paint covered monsters dark. After that the player reads the edges.
   // `room`: the start menu keeps the pile between its title and its buttons.
-  function setLevel(nextLevel, nextGame, help, { room = { top: 0, bottom: 0 }, bossArt = null, hatArt = null } = {}) {
+  function setLevel(nextLevel, nextGame, help, { room = { top: 0, bottom: 0 }, bossArt = null, hatArt = null, textEnds = 0 } = {}) {
     level = nextLevel;
     game = nextGame;
     bits = [];
@@ -167,6 +169,7 @@ export function createView(canvas, sound, { meterAt, filled, bossHit }) {
     cam.hold = 0;
     hinted = finger = tally = rare = null;
     away = room;
+    spoken = textEnds;
     slashes = [];
     hat = hatArt;
     if (hat) fetchArt(hat);
@@ -549,7 +552,7 @@ export function createView(canvas, sound, { meterAt, filled, bossHit }) {
     hot = true;
     freeze = 0.07;
     shake = Math.max(shake, 15);
-    tally = { text: "ولّعت!", size: 6, t: -0.35, color: "#ef7d22" };
+    tally = { text: T.fire, size: 6, t: -0.35, color: "#ef7d22" };
     for (let i = 0; i < 26; i++) at(i * 0.012, () => burst(W * rand(0, 1), H * rand(0.9, 1), 1, () => ({ kind: "drop", vx: rand(-80, 80), vy: -rand(500, 1500), size: rand(8, 18), color: i % 2 ? "#fbcf5b" : "#ef7d22", g: 200 })));
   }
   // The free monsters stretch one after the other: "these can be pressed", not "this one is right".

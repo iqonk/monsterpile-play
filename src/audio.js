@@ -8,14 +8,36 @@ export const audio = { on: true, bed: true };
 // Safari only starts sound from inside a touch.
 export function unlock() {
   if (!ctx) {
-    use(new (window.AudioContext ?? window.webkitAudioContext)());
-    document.addEventListener("visibilitychange", () => document.hidden ? ctx.suspend() : ctx.resume()); // silent when the player leaves
+    use(newContext());
+    document.addEventListener("visibilitychange", () => document.hidden ? ctx.suspend() : wake()); // silent when the player leaves
   }
-  if (ctx.state !== "running") ctx.resume();
+  wake();
+}
+const newContext = () => new (window.AudioContext ?? window.webkitAudioContext)();
+// After a visit to another app or an ad, an iPhone can say the sound runs while its clock stands still, and it stays silent for good.
+// So look at the clock, and when it stands still start over with a new context.
+let waking = false, hushed = false;
+async function wake() {
+  if (hushed) return;
+  ctx.resume().catch(() => {});
+  ambience();
+  if (waking) return;
+  waking = true;
+  const old = ctx, then = old.currentTime;
+  await new Promise((r) => setTimeout(r, 700));
+  waking = false;
+  if (hushed || document.hidden || old.currentTime > then) return;
+  old.close().catch(() => {});
+  use(newContext());
+  bed = null;
+  ctx.resume().catch(() => {});
   ambience();
 }
 // Every sound goes through this one context (a test can hand in an offline one).
-export const hush = (on) => on ? ctx?.suspend() : ctx?.resume(); // while an ad plays
+export function hush(on) { // while an ad plays
+  hushed = on;
+  if (ctx) on ? ctx.suspend() : wake();
+}
 export function use(context) {
   ctx = context;
   out = ctx.createDynamicsCompressor();
@@ -87,9 +109,9 @@ function voice(pitch, dur, vol, [a0, a1], [b0, b1], delay = 0, rough = 0) {
 }
 const any = (a, b) => a + Math.random() * (b - a);
 
-// ---- the background: monsters humming, one tune for every place (the developer's picks, 2026-12-28) ----
+// ---- the background: monsters humming, one tune for all the menus and one for playing (the developer's picks, 2026-12-28) ----
 // Voices only, no instruments. Made by tools/hum.py.
-const LOUD = { home: 0.24, pick: 0.2, play: 0.15 }; // the start menu, the lists to choose from, the game itself
+const LOUD = { home: 0.24, play: 0.15 };
 const PAD = 0.25; // each file repeats a little of its loop at both ends, so the cut is clean on any phone
 const loaded = new Map();
 let place = "home", bed = null; // bed: what plays now, { name, gain, source }

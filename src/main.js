@@ -7,39 +7,15 @@ import { FULL, feel, newHype, rewind } from "./hype.js";
 import { STARS, newRun, settle } from "./endless.js";
 import { LIT, PRICES, RARES, WORLD, canUse, finish, keepRare, markUsed, nextLevel, pay, pickRare, starsFor, starsOf, upgrade } from "./progress.js";
 import { bump, countGems, openAlbum, openMap, openShop, openWardrobe, rareName, setUp, showCard } from "./screens.js";
-import { canBuzz, hasShop } from "./phone.js";
-import { adReady, breakAd, countWin, openForBusiness, watchAd } from "./shop.js";
+import { canBuzz, hasShop, onBack } from "./phone.js";
+import { adReady, breakAd, breakDue, countWin, openForBusiness, watchAd } from "./shop.js";
 import { newPlayer, record, save, store } from "./store.js";
+import { LANGUAGES, T, fill, phoneLanguage, speak } from "./words.js";
 
-// One short line per new thing; a level asks for it with "guide".
-const GUIDE = {
-  tap: "هدفك: طيّر الكومة كلها! ابدأ باللي فوق",
-  all: "طيّرهم كلهم! الغامق فوقه وحش، خلّه بعدين",
-  sneezer: "أبو خشم يعطس، ويطيّر اللي قدام خشمه",
-  chain: "عندك ضغطة وحدة! خشم على خشم؟ كلهم يطيرون",
-  taps: "الرقم فوق هو ضغطاتك. طيّرهم كلهم قبل ما يخلص!",
-  swallower: "الشفّاط ياكل واحد بعد كل ضغطة. طيّره قبل ما ياكل 3!",
-  portal: "اللي على البوابة ينتقل للدائرة الثانية ويغطي اللي تحتها. اضغطه مرة ثانية ويطير",
-  edges: "من هنا ما فيه تغميق. اللي حافته البيضا كاملة ما فوقه أحد",
-  big: "كومة عملاقة! خذ وقتك وفكّر قبل أول ضغطة",
-  endless: "3 قلوب للرحلة كلها. كل ضغطة توفّرها نجمة، و5 نجوم ترجّع لك قلب",
-  sticky: "ماسكين يد بعض؟ يطلعون مع بعض",
-  inflater: "الرقم ينقص مع كل ضغطة. عند الصفر ينتفخ ويغطي اللي حوله",
-  lightSleeper: "نومه خفيف. إذا طلع اثنين من جنبه يصحى وتخسر قلب",
-  boss: "الزعيم! كل وحش يطير يضربه، والسلسلة أقوى بكثير. وانتبه، يرمي عليك وحوش",
-  bomb: "القنبلة تطيّر كل اللي لازق فيها، حتى المغطّى",
-  hanger: "المعلّق ماسك حبله واحد تحت. إذا طار اللي ماسكه، يطيح على الدائرة",
-  frog: "الضفدع ينط بعد كل ضغطة. الدائرة الخضرا مكانه الجاي",
-  train: "قطار! اللي قدّام يسحب كل اللي وراه، حتى المغطّى",
-  mimic: "المقلّد يسوي مثل آخر وحش ضغطته. اضغط أبو خشم وشف وش يصير",
-  swinger: "اقطع الحبل بإصبعك! يتأرجح ويطيّر اللي قدامه",
-};
 const TRAITS = ["sneezer", "swallower", "boss", "bomb", "sticky", "hanger", "inflater", "frog", "lightSleeper", "train", "portal", "mimic", "swinger"];
 const uses = (level, t) => t === "boss" ? !!level.boss : level.monsters.some((m) => m.trait === t || (t === "portal" && m.portal) || (t === "hanger" && m.heldBy) || (t === "train" && m.pulls));
 const UNLOCK = 5; // finish this many levels to open the endless mode
 const HELPED = 5; // the first levels paint covered monsters dark
-// Said when nobody has pressed for a while. It never says which press is right.
-const WAITING = ["فيه وحش تقدر تضغطه، دوّره", "شف الحواف: مين اللي ما فوقه أحد؟", "خذ راحتك، بس فيه واحد ينتظرك"];
 const TALK = 12, STIR = 20; // seconds
 const GUESTS_FROM = 8, STAYS = 3; // rare visitors: from this level on, and for how many presses
 
@@ -50,6 +26,7 @@ const dev = new URLSearchParams(location.search).has("dev"); // ?dev opens every
 const names = await json("levels/index.json");
 const [levels] = await Promise.all([Promise.all(names.map((n) => json(`levels/${n}.json`))), loadArt()]);
 
+await speak(store.lang ?? phoneLanguage());
 upgrade(store, levels);
 save();
 store.hype ??= newHype();
@@ -99,6 +76,7 @@ function begin(nextLevel, number, hearts = nextLevel.hearts) {
   $("health").hidden = !level.boss;
   if (level.boss) showHealth(level.boss.health);
   view.setLevel(level, game, !run && index < HELPED, {
+    textEnds: level.guide ? $("guide").getBoundingClientRect().bottom : 0,
     bossArt: level.boss ? `boss${run ? ((run.pile / 10 - 1) % 8) + 1 : worldOf(index) + 1}` : null,
     hatArt: store.hat && `hat-${store.hat}`,
   });
@@ -115,9 +93,9 @@ function start(i) {
 
 // The first two levels keep saying the goal and count down to it; later a new thing is explained once.
 function lesson() {
-  if (run || index > 1 || !game.moves) return GUIDE[level.guide];
-  if (index === 0 && game.moves === 1) return "كذا! طار، واللي تحته صار فوق. كمّل";
-  return game.here.size === 1 ? "باقي واحد!" : `كمّل، باقي ${game.here.size}`;
+  if (run || index > 1 || !game.moves) return T.guide[level.guide];
+  if (index === 0 && game.moves === 1) return T.first;
+  return game.here.size === 1 ? T.last : fill(T.left, game.here.size);
 }
 function say(text = "", soft = false) {
   $("guide").hidden = !text;
@@ -130,17 +108,17 @@ function showHearts(broken = false) {
     h.className = i < game.hearts ? "heart" : i === game.hearts && broken ? "heart lost breaking" : "heart lost";
     return h;
   }));
-  $("hearts").setAttribute("aria-label", `القلوب ${game.hearts}`);
+  $("hearts").setAttribute("aria-label", fill(T.hearts, game.hearts));
 }
 function showHype(pulse) {
   $("hype").firstElementChild.style.width = `${(100 * shown) / FULL}%`;
-  $("hype").setAttribute("aria-label", `عداد الحماس ${Math.round((100 * shown) / FULL)} من 100`);
+  $("hype").setAttribute("aria-label", fill(T.hype, Math.round((100 * shown) / FULL)));
   if (pulse) $("hype").animate([{ transform: "scale(1.05, 1.22)" }, { transform: "none" }], 140);
 }
 function showHealth(left) {
   $("health").style.setProperty("--left", `${(100 * left) / level.boss.health}%`);
   $("health").lastElementChild.textContent = left;
-  $("health").setAttribute("aria-label", `صحة الزعيم ${left} من ${level.boss.health}`);
+  $("health").setAttribute("aria-label", fill(T.health, `${left}/${level.boss.health}`));
 }
 // The meter and the flames as the rules have them, with nothing left on the way.
 function settleHype() {
@@ -157,14 +135,14 @@ function showStars() {
     s.className = i < run.stars ? "star" : "star empty";
     return s;
   }));
-  $("stars").setAttribute("aria-label", `النجوم ${run.stars} من ${STARS}`);
+  $("stars").setAttribute("aria-label", fill(T.stars, `${run.stars}/${STARS}`));
 }
 function showMoves() {
   const left = movesLeft(game);
   $("moves").hidden = left === Infinity;
   $("moves").lastElementChild.textContent = left;
   $("moves").classList.toggle("low", left === 1);
-  $("moves").setAttribute("aria-label", `الضغطات الباقية ${left}`);
+  $("moves").setAttribute("aria-label", fill(T.taps, left));
 }
 // Level 1: the finger shows every press. A new monster: only the first press. The rest is for the player to solve.
 function pointFinger() {
@@ -218,7 +196,7 @@ function react(events, quiet = false) {
     view.after(end, () => { showHearts(true); sound("heart"); });
   }
   if (!run && game.status === "playing") {
-    if (index < HELPED && events.some((e) => e.type === "blocked")) say("هذا فوقه وحش! طيّر اللي فوقه أول");
+    if (index < HELPED && events.some((e) => e.type === "blocked")) say(T.blocked);
     else if (index < 2) say(lesson());
   }
   if (game.status === "playing" && !hurt && !quiet) welcome(end);
@@ -229,7 +207,7 @@ function react(events, quiet = false) {
     countWin();
     save();
     const rare = guest?.caught ? guest.n : 0;
-    const card = () => { say(); document.body.classList.add("finished"); showCard({ n: index + 1, stars, gems, rare }); $("double").hidden = !gems || !adReady(); doubled = gems; };
+    const card = () => { say(); document.body.classList.add("finished"); showCard({ n: index + 1, stars, gems, rare }); $("double").hidden = !gems || !adReady(); doubled = gems; if (breakDue()) rest(); };
     view.after(end + 0.1, () => { view.celebrate(); buzz([20, 40, 20, 40, 60]); skip = card; });
     view.after(end + 0.6, () => { if (skip === card) skip = null, card(); });
   } else if (game.status !== "playing") {
@@ -237,6 +215,15 @@ function react(events, quiet = false) {
     view.after(end + 0.45, () => view.gag(game.status));
     view.after(end + (skip === offer ? 0.9 : 1.7), () => skip?.());
   }
+}
+
+// The ad between two levels comes after the stars and before the buttons. Google forbids it on «التالي»: a finger is already there.
+async function rest() {
+  const at = game;
+  $("won").classList.add("resting");
+  await new Promise((r) => setTimeout(r, 1500));
+  if (game === at && !atHome) await breakAd();
+  $("won").classList.remove("resting");
 }
 
 // ---- bought help ----
@@ -256,7 +243,7 @@ function offer() {
   if (!$("spent").open) $("spent").showModal();
 }
 function addPress(free = false) {
-  if (!canUse(run, "press")) return say("ضغطة زيادة مرة وحدة في الرحلة، واستخدمتها", true);
+  if (!canUse(run, "press")) return say(T.pressOnce, true);
   if (!free && !pay(store, PRICES.press)) return poor(PRICES.press);
   markUsed(run, "press");
   extraPress(game);
@@ -266,7 +253,7 @@ function addPress(free = false) {
   showHelp();
   bump($("moves"));
 }
-const poor = (price) => { say(`ناقصك ${price - store.gems} مجوهرات. النجوم والزعماء يعطونك`, true); bump($("hud").querySelector(".gems")); };
+const poor = (price) => { say(fill(T.poor, price - store.gems), true); bump($("hud").querySelector(".gems")); };
 $("one-more").onclick = () => saved(false);
 $("one-more-ad").onclick = async () => {
   if (await watchAd()) { treated = true; saved(true); }
@@ -296,19 +283,19 @@ $("press").onclick = () => { if (game.status === "playing") addPress(); };
 $("rocket").onclick = () => {
   if (game.status !== "playing") return;
   if (armed) { armed = false; say(lesson()); return showHelp(); }
-  if (!canUse(run, "rocket")) return say("الصاروخ مرة وحدة في الرحلة، واستخدمته", true);
+  if (!canUse(run, "rocket")) return say(T.rocketOnce, true);
   if (store.gems < PRICES.rocket) return poor(PRICES.rocket);
   armed = true;
-  say(run ? "اختر أي وحش، حتى المغطّى!" : "اختر أي وحش، حتى المغطّى! (أقصى شي نجمتين)");
+  say(run ? T.rocketPick : T.rocketPickStars);
   showHelp();
 };
 $("hint").onclick = () => {
   if (game.status !== "playing") return;
-  if (!canUse(run, "hint")) return say("التلميح مرة وحدة في الرحلة، واستخدمته", true);
+  if (!canUse(run, "hint")) return say(T.hintOnce, true);
   const id = hint(game);
   if (!id) { // no way to finish from here: say so for free
-    if (run) return say("ما بقى حل من هنا. كمّل ضغطاتك وتعيد الكومة", true);
-    say("ما بقى حل من هنا. ابدأها من جديد", true);
+    if (run) return say(T.deadRun, true);
+    say(T.dead, true);
     return $("restart").classList.add("nudge");
   }
   if (store.gems < PRICES.hint && adReady()) return $("treat").showModal();
@@ -355,7 +342,7 @@ function welcome(end) {
     save();
     view.after(end + 0.4, () => {
       view.visit(`rare${guest.n}`, guest.left);
-      say(game.maxMoves < Infinity ? "زائر نادر، ومعه ضغطة هدية! تمسكه فيها، ولا توفّرها؟" : "زائر نادر! امسكه قبل ما يهرب");
+      say(game.maxMoves < Infinity ? T.guestTap : T.guest);
       showMoves();
       bump($("moves"));
       buzz([15, 30, 15]);
@@ -364,7 +351,7 @@ function welcome(end) {
   }
   guest.left--;
   view.after(end, () => view.visitor(guest.left));
-  if (!guest.left) view.after(end + 0.2, () => say("هرب! بيرجع لك يوم ثاني", true));
+  if (!guest.left) view.after(end + 0.2, () => say(T.gone, true));
 }
 function grab() {
   guest.caught = true;
@@ -372,7 +359,7 @@ function grab() {
   view.catchRare();
   sound("pop", 6);
   buzz([20, 30, 40]);
-  say(`مسكت ${rareName(guest.n)}! خلّص الكومة ويصير لك`);
+  say(fill(T.caught, rareName(guest.n)));
   react(pass(game), true);
 }
 const takeGuest = () => guest?.caught ? keepRare(store, guest.n) : 0;
@@ -433,7 +420,7 @@ function afterEndlessTap(end) {
     view.after(end + 0.1, () => {
       view.celebrate(true);
       if (stars) view.cheer(`+${stars}★`);
-      if (guest?.caught) say(`${rareName(guest.n)} صار في ألبومك!`);
+      if (guest?.caught) say(fill(T.kept, rareName(guest.n)));
       showStars();
       countGems();
       if (healed) { game.hearts++; showHearts(); }
@@ -451,7 +438,7 @@ function showOver(pile, broke) {
   skip = null;
   $("reached").textContent = pile;
   $("over").classList.toggle("best", broke);
-  $("verdict").textContent = broke ? "رقم قياسي جديد!" : pile >= store.endlessBest ? "عادلت رقمك القياسي" : `رقمك القياسي ${store.endlessBest}`;
+  $("verdict").textContent = broke ? T.record : pile >= store.endlessBest ? T.equal : fill(T.yourBest, store.endlessBest);
   $("over").showModal();
 }
 $("again").onclick = () => { $("over").close(); openEndless(); };
@@ -489,10 +476,10 @@ function goHome() {
   $("hud").hidden = $("won").hidden = true;
   $("home").hidden = false;
   const n = nextLevel(store, levels.length);
-  $("play-where").textContent = `المرحلة ${n}`;
+  $("play-where").textContent = fill(T.level, n);
   const open = dev || starsOf(store, UNLOCK) > 0;
   $("endless").classList.toggle("shut-door", !open);
-  $("endless-where").textContent = !open ? `تفتح بعد المرحلة ${UNLOCK}` : store.run ? `كمّل الكومة ${store.run.pile}` : store.endlessBest ? `رقمك ${store.endlessBest}` : "إلى متى تصمد؟";
+  $("endless-where").textContent = !open ? fill(T.opensAfter, UNLOCK) : store.run ? fill(T.resume, store.run.pile) : store.endlessBest ? fill(T.best, store.endlessBest) : T.howFar;
   countGems();
   settleHype();
   newToy();
@@ -533,7 +520,7 @@ $("stage").addEventListener("pointerdown", (e) => {
   if (id) {
     sound("touch");
     if (atHome) return tapToy(id);
-    if (!armed && game.byId.get(id).trait === "swinger") { view.squash(id); return say(GUIDE.swinger, true); } // the rope, not the monster
+    if (!armed && game.byId.get(id).trait === "swinger") { view.squash(id); return say(T.guide.swinger, true); } // the rope, not the monster
     return tap(id);
   }
   if (!atHome) slash(x, y, x, y);
@@ -557,10 +544,7 @@ addEventListener("click", (e) => { if (e.target.closest("button")) sound("touch"
 $("restart").onclick = () => start(index);
 $("won-again").onclick = () => start(index);
 $("won-map").onclick = () => { goHome(); openMap(worldOf(index)); };
-$("next").onclick = async () => {
-  $("next").disabled = true; // a second tap while the ad opens
-  await breakAd();
-  $("next").disabled = false;
+$("next").onclick = () => {
   // After a boss: a look at the next dream before it starts.
   if (level.boss) { const at = worldOf(index); goHome(); return openMap(Math.min(at + 1, levels.length / WORLD - 1)); }
   start(nextLevel(store, levels.length) - 1);
@@ -570,7 +554,7 @@ $("next").onclick = async () => {
 setInterval(() => {
   if (atHome || document.hidden || document.querySelector("dialog[open]") || game.status !== "playing" || !view.idle()) return;
   idle++;
-  if (idle === TALK && !armed) say(WAITING[Math.floor(Math.random() * WAITING.length)], true);
+  if (idle === TALK && !armed) say(T.waiting[Math.floor(Math.random() * T.waiting.length)], true);
   if (idle >= STIR && (idle - STIR) % 3 === 0) view.stir(freeMonsters(game));
 }, 1000);
 
@@ -580,10 +564,8 @@ function placeMeter() {
 }
 addEventListener("resize", () => { placeMeter(); if (atHome) goHome(); });
 
-// ---- the background tune follows the screen ----
-const PICKING = ["map", "wardrobe", "album", "menu", "shop"].map($);
-function retune() { ambience(PICKING.some((d) => d.open) ? "pick" : atHome ? "home" : "play"); }
-for (const d of PICKING) new MutationObserver(retune).observe(d, { attributeFilter: ["open"] });
+// ---- the background: one tune for the start menu and every list in it; only playing changes it (the developer, 2026-12-28) ----
+function retune() { ambience(atHome ? "home" : "play"); }
 
 // ---- settings and the guide book ----
 $("gear").onclick = () => {
@@ -591,7 +573,7 @@ $("gear").onclick = () => {
   $("book").replaceChildren(...TRAITS.filter((t) => dev || store.met[t]).map((t) => {
     const row = document.createElement("div"), pic = document.createElement("canvas"), line = document.createElement("span");
     drawTrait(pic, t);
-    line.textContent = GUIDE[t];
+    line.textContent = T.guide[t];
     row.append(pic, line);
     return row;
   }));
@@ -606,13 +588,45 @@ bindSwitch("sound", "sound");
 bindSwitch("bed", "bed");
 bindSwitch("buzz", "buzz");
 $("buzz").hidden = !canBuzz; // Safari on iPhone cannot vibrate from a web page
+// The language: the phone's own until the player picks another.
+$("tongue").onclick = () => $("tongues").showModal();
+$("tongues").querySelector(".cards").replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.lang = code;
+  b.onclick = async () => {
+    store.lang = await speak(code);
+    save();
+    showLanguage();
+    $("tongues").close();
+    $("menu").close();
+    goHome();
+  };
+  return b;
+}));
+function showLanguage() {
+  const now = store.lang ?? phoneLanguage();
+  $("tongue").querySelector("span").textContent = LANGUAGES[now];
+  for (const b of $("tongues").querySelectorAll(".cards button")) b.setAttribute("aria-current", b.lang === now);
+  $("privacy").href = now === "ar" ? "privacy.html#ar" : "privacy.html";
+}
+showLanguage();
 $("fresh").onclick = () => {
-  if (!confirm("نمسح المراحل والنجوم ونبدأ من جديد؟ ملابسك ومجوهراتك المشتراة تبقى.")) return;
+  if (!confirm(T.confirmFresh)) return;
   newPlayer();
   store.hype = newHype();
   $("menu").close();
   goHome();
 };
+
+// The back button of an Android phone: closes what is open, then leaves the level. On the menu there is nothing to go back from.
+onBack(() => {
+  const open = [...document.querySelectorAll("dialog[open]")].at(-1);
+  if (open) { if (open.dispatchEvent(new Event("cancel", { cancelable: true }))) open.close(); return true; }
+  if (atHome) return false;
+  if (!$("won").classList.contains("resting")) goHome();
+  return true;
+});
 
 // Safari ignores user-scalable=no, so stop pinch and double-tap zoom here.
 for (const type of ["gesturestart", "dblclick"]) document.addEventListener(type, (e) => e.preventDefault());

@@ -4,10 +4,8 @@ import { hasShop, trial } from "./phone.js";
 import { HATS, PRODUCTS, RARES, SHOP_HATS, WORLD, adFree, hasBought, isOpen, nextLevel, starsIn, starsOf, wear } from "./progress.js";
 import { bringBack, fetchTags, purchase, tags } from "./shop.js";
 import { save, store } from "./store.js";
+import { T, fill } from "./words.js";
 
-export const WORLDS = ["المدينة الطايرة", "بحر فوق السحاب", "كوكب الأكل", "غابة الفطر", "جبال الثلج", "صحراء الديناصورات", "غرفة الألعاب", "القمر"];
-const RARE_NAMES = ["المنطاد", "الفانوس", "السمكة", "المحارة", "الدونات", "البطيخة", "الحلزون", "برطمان النور", "الشراب", "الآيسكريم", "الصبّارة", "البيضة", "البلبل", "البطة", "النجمة", "القمر"];
-const HAT_NAMES = { party: "طرطور حفلة", flower: "وردة", cap: "كاب", shades: "نظارة", chef: "طبّاخ", pirate: "قرصان", wizard: "ساحر", crown: "تاج", bow: "فيونكة", beanie: "قبعة شتا", cowboy: "راعي بقر", bunny: "أرنب", viking: "فايكنغ", shemagh: "شماغ", ufo: "صحن طاير", dragon: "تنين", propeller: "مروحة", knight: "فارس", ninja: "نينجا", robin: "صيّاد" };
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, cls = "", html = "") => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -42,11 +40,11 @@ export function openMap(at = Math.floor((nextLevel(store, count) - 1) / WORLD)) 
 }
 async function drawMap() {
   const here = world, next = nextLevel(store, count);
-  $("world").textContent = WORLDS[here];
+  $("world").textContent = T.world[here];
   $("tally").innerHTML = `<i class="star"></i> ${starsIn(store, here)} / ${WORLD * 3}`;
   $("back").disabled = here === 0;
-  $("forth").disabled = here === WORLDS.length - 1;
-  $("dots").replaceChildren(...WORLDS.map((_, i) => make("i", i === here ? "on" : "")));
+  $("forth").disabled = here === T.world.length - 1;
+  $("dots").replaceChildren(...T.world.map((_, i) => make("i", i === here ? "on" : "")));
   countGems();
   const svg = await paintWorld($("scene"), here);
   if (here !== world) return; // already turned to another page
@@ -57,13 +55,13 @@ async function drawMap() {
     b.style.left = `${(g.dataset.x / 360) * 100}%`;
     b.style.top = `${(g.dataset.y / 460) * 100}%`;
     b.disabled = !open;
-    b.setAttribute("aria-label", `المرحلة ${n}`);
+    b.setAttribute("aria-label", fill(T.level, n));
     b.onclick = () => { $("map").close(); play(n - 1); };
     $("scene").append(b);
   });
 }
 const dev = new URLSearchParams(location.search).has("dev");
-const turn = (by) => { const to = world + by; if (to < 0 || to >= WORLDS.length) return; world = to; $("scene").animate([{ opacity: 0, transform: `translateX(${-by * 60}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" }); drawMap(); };
+const turn = (by) => { const to = world + by; if (to < 0 || to >= T.world.length) return; world = to; $("scene").animate([{ opacity: 0, transform: `translateX(${-by * 60}px)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" }); drawMap(); };
 $("back").onclick = () => turn(-1);
 $("forth").onclick = () => turn(1);
 let from = null; // a swipe turns the page
@@ -83,17 +81,17 @@ function drawWardrobe() {
   $("hats").replaceChildren(...[...Object.keys(HATS), ...SHOP_HATS.filter((h) => hasShop || store.hats.includes(h))].map((hat, i) => {
     const price = HATS[hat]; // none = only in the shop
     const own = store.hats.includes(hat), on = store.hat === hat;
-    const b = make("button", `card ${on ? "on" : ""}`, `${doll(hat, (i % 8) + 1)}<span>${HAT_NAMES[hat]}</span><b class="${own || !price ? "" : "gem"}">${on ? "لابسينه" : own ? "البسه" : price ?? "بالمتجر"}</b>`);
+    const b = make("button", `card ${on ? "on" : ""}`, `${doll(hat, (i % 8) + 1)}<span>${T.hat[hat]}</span><b class="${own || !price ? "" : "gem"}">${on ? T.wearing : own ? T.wear : price ?? T.inShop}</b>`);
     b.onclick = () => {
       if (!own && !price) return openShop();
       const what = wear(store, hat);
       save();
       if (what === "poor") {
         shake(b);
-        $("short").textContent = `ناقصك ${price - store.gems}. كل نجمة جديدة بثلاث مجوهرات`;
+        $("short").textContent = fill(T.short, price - store.gems);
         return;
       }
-      $("short").textContent = what === "bought" ? "مبروك! كل الوحوش لبسته" : "";
+      $("short").textContent = what === "bought" ? T.worn : "";
       drawWardrobe();
       bump($("hats").children[i]);
     };
@@ -103,10 +101,9 @@ function drawWardrobe() {
 $("wardrobe").addEventListener("close", () => { $("short").textContent = ""; });
 
 // ---- the shop ----
-const DEALS = { starter: ["حزمة البداية", "قبعة المروحة و300 مجوهرة"], heroes: ["حزمة الأبطال", "فارس ونينجا وصيّاد"] };
-const PACKS = { gems150: "كيس", gems500: "جرّة", gems1200: "صندوق" };
+const DEALS = ["starter", "heroes"], PACKS = ["gems150", "gems500", "gems1200"];
 const says = (text) => { $("shop-says").textContent = text; };
-const quiet = () => says(trial ? "نسخة تجربة: ما ينسحب منك فلوس" : Object.keys(tags).length ? "" : "ما قدرنا نفتح المتجر. تأكد من النت");
+const quiet = () => says(trial ? T.trial : Object.keys(tags).length ? "" : T.shopClosed);
 export async function openShop() {
   says("");
   drawShop();
@@ -116,32 +113,32 @@ export async function openShop() {
 }
 function drawShop() {
   countGems();
-  $("no-breaks").textContent = adFree(store) ? "شكرًا لك! ما فيه إعلانات بين المراحل عندك" : "أي شراء يوقف الإعلانات بين المراحل للأبد";
+  $("no-breaks").textContent = adFree(store) ? T.noBreaksMine : T.noBreaks;
   const button = (id, cls, html) => {
-    const mine = hasBought(store, id), b = make("button", cls, `${html}<b class="tag">${mine ? "عندك" : tags[id] ?? "…"}</b>`);
+    const mine = hasBought(store, id), b = make("button", cls, `${html}<b class="tag">${mine ? T.owned : tags[id] ?? "…"}</b>`);
     b.disabled = mine || !tags[id];
     b.onclick = () => take(id, b);
     return b;
   };
-  $("deals").replaceChildren(...Object.entries(DEALS).map(([id, [name, what]], i) => button(id, `card deal ${id}`, `<span class="dolls">${PRODUCTS[id].hats.map((h, k) => doll(h, i * 3 + k + 1)).join("")}</span><span class="what">${name}<small>${what}</small></span>`)));
-  $("packs").replaceChildren(...Object.entries(PACKS).map(([id, name], i) => button(id, "card", `${i === 2 ? '<em>الأوفر</em>' : ""}<span class="heap">${"<i></i>".repeat([3, 6, 10][i])}</span><span>${name}</span><b class="gem">${PRODUCTS[id].gems}</b>`)));
+  $("deals").replaceChildren(...DEALS.map((id, i) => button(id, `card deal ${id}`, `<span class="dolls">${PRODUCTS[id].hats.map((h, k) => doll(h, i * 3 + k + 1)).join("")}</span><span class="what">${T[id]}<small>${T[`${id}What`]}</small></span>`)));
+  $("packs").replaceChildren(...PACKS.map((id, i) => button(id, "card", `${i === 2 ? `<em>${T.bestValue}</em>` : ""}<span class="heap">${"<i></i>".repeat([3, 6, 10][i])}</span><span>${T[id]}</span><b class="gem">${PRODUCTS[id].gems}</b>`)));
 }
 let buying = false;
 async function take(id, b) {
-  if (buying) return; // one at a time: the App Store sheet takes a moment to open
+  if (buying) return; // one at a time: the store's sheet takes a moment to open
   buying = true;
   b.classList.add("busy");
   const end = await purchase(id);
   buying = false;
   drawShop();
-  if (end === "bought") { says(PRODUCTS[id].hats.length ? "مبروك! تلقاها بالملابس" : `وصلتك ${PRODUCTS[id].gems} مجوهرة!`); bump($("shop").querySelector(".gems")); }
-  else if (end === "pending") says("ننتظر موافقة أهلك. توصلك أول ما يوافقون");
-  else if (end === "failed") says("ما تم الشراء، وما انسحب منك شي. جرّب بعد شوي");
+  if (end === "bought") { says(PRODUCTS[id].hats.length ? T.gotHats : fill(T.gotGems, PRODUCTS[id].gems)); bump($("shop").querySelector(".gems")); }
+  else if (end === "pending") says(T.pending);
+  else if (end === "failed") says(T.failed);
   else quiet();
 }
 $("bring-back").onclick = async () => {
-  says("لحظة…");
-  says(await bringBack(true) ? "رجعت مشترياتك" : "ما لقينا مشتريات قديمة");
+  says(T.moment);
+  says(await bringBack(true) ? T.restored : T.noneFound);
   drawShop();
 };
 $("shop").addEventListener("close", () => { if ($("wardrobe").open) drawWardrobe(); });
@@ -150,13 +147,13 @@ $("shop").addEventListener("close", () => { if ($("wardrobe").open) drawWardrobe
 export function openAlbum() {
   countGems();
   $("caught").textContent = `${Object.keys(store.rares).length} / ${RARES}`;
-  $("rares").replaceChildren(...RARE_NAMES.map((name, i) => {
+  $("rares").replaceChildren(...T.rare.map((name, i) => {
     const times = store.rares[i + 1] ?? 0;
-    return make("div", `card ${times ? "" : "unknown"}`, `<img alt="" src="${artUrl(`rare${i + 1}`)}"><span>${times ? name : "؟؟؟"}</span>${times > 1 ? `<b>×${times}</b>` : `<small>${WORLDS[Math.floor(i / 2)]}</small>`}`);
+    return make("div", `card ${times ? "" : "unknown"}`, `<img alt="" src="${artUrl(`rare${i + 1}`)}"><span>${times ? name : "???"}</span>${times > 1 ? `<b>×${times}</b>` : `<small>${T.world[Math.floor(i / 2)]}</small>`}`);
   }));
   $("album").showModal();
 }
-export const rareName = (n) => RARE_NAMES[n - 1];
+export const rareName = (n) => T.rare[n - 1];
 
 // ---- after a level ----
 export async function showCard({ n, stars, gems, rare }) {
@@ -165,7 +162,7 @@ export async function showCard({ n, stars, gems, rare }) {
   $("won-gems").hidden = !gems;
   $("won-gems").innerHTML = `<b class="gem">+${gems}</b>`;
   $("won-rare").hidden = !rare;
-  if (rare) $("won-rare").innerHTML = `<img alt="" src="${artUrl(`rare${rare}`)}"><span>مسكت ${rareName(rare)}!</span>`;
+  if (rare) $("won-rare").innerHTML = `<img alt="" src="${artUrl(`rare${rare}`)}"><span>${fill(T.cardCaught, rareName(rare))}</span>`;
   $("won").hidden = false;
   const svg = await paintWorld($("won-scene"), at, part);
   const piece = svg.querySelector(`[data-n="${part}"]`), slots = $("won-stars").querySelectorAll(".star");
