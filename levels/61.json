@@ -1,14 +1,21 @@
 {
   "id": 61,
   "hearts": 3,
-  "guide": "swinger",
-  "maxMoves": 4,
-  "par": 4,
+  "maxMoves": 6,
+  "par": 6,
   "monsters": [
-    {"id":"d","trait":"normal","look":"blob3","x":3.25,"y":0.62,"layer":4,"coveredBy":[],"neighbors":["c","e"]},
-    {"id":"a","trait":"normal","look":"blob1","x":0,"y":0,"layer":0,"coveredBy":[],"neighbors":[]},
-    {"id":"c","trait":"normal","look":"blob5","x":2.6,"y":0,"layer":1,"coveredBy":["d"],"neighbors":["d","e"]},
-    {"id":"e","trait":"normal","look":"blob8","x":3.9,"y":0,"layer":2,"coveredBy":["d"],"neighbors":["d","c"]},
-    {"id":"v","trait":"swinger","look":"blob7","x":0.4,"y":2.2,"layer":95,"swingTarget":"d","coveredBy":[],"neighbors":[]}
+    {"id":"a","trait":"normal","look":"blob8","x":0.65,"y":1.86,"layer":12,"coveredBy":[],"neighbors":["c","d","g"]},
+    {"id":"b","trait":"sneezer","look":"blob3","x":3.25,"y":1.86,"layer":10,"sneezeTarget":"e","coveredBy":[],"neighbors":["e","f","i"]},
+    {"id":"c","trait":"normal","look":"blob4","x":0,"y":1.24,"layer":11,"coveredBy":["a"],"neighbors":["a","d","g","j"]},
+    {"id":"d","trait":"swallower","look":"blob5","x":1.3,"y":1.24,"layer":7,"coveredBy":["a"],"neighbors":["a","c","e","g","h","k"],"bigCovers":["c","e","g","h","k"],"fullAfter":3,"eats":["h","k","g","c","e"]},
+    {"id":"e","trait":"normal","look":"blob1","x":2.6,"y":1.24,"layer":8,"coveredBy":["b","i"],"neighbors":["b","d","f","h","i","l"]},
+    {"id":"f","trait":"sneezer","look":"blob2","x":3.9,"y":1.24,"layer":6,"sneezeTarget":"b","coveredBy":["b","i"],"neighbors":["b","e","i","m"]},
+    {"id":"g","trait":"normal","look":"blob6","x":0.65,"y":0.62,"layer":5,"coveredBy":["c","d"],"neighbors":["a","c","d","h","j","k"]},
+    {"id":"h","trait":"inflater","look":"blob2","x":1.95,"y":0.62,"layer":2,"inflateAfter":5,"coveredBy":["d","e","k"],"neighbors":["d","e","g","i","k","l"],"inflateCovers":["d","e","g","i","k","l"]},
+    {"id":"i","trait":"sneezer","look":"blob6","x":3.25,"y":0.62,"layer":9,"sneezeTarget":"m","coveredBy":[],"neighbors":["b","e","f","h","l","m"]},
+    {"id":"j","trait":"normal","look":"blob2","x":0,"y":0,"layer":1,"coveredBy":["g"],"neighbors":["c","g","k"]},
+    {"id":"k","trait":"sneezer","look":"blob8","x":1.3,"y":0,"layer":4,"sneezeTarget":"l","coveredBy":["g"],"neighbors":["d","g","h","j","l"]},
+    {"id":"l","trait":"sneezer","look":"blob4","x":2.6,"y":0,"layer":0,"sneezeTarget":"i","coveredBy":["h","i"],"neighbors":["e","h","i","k","m"]},
+    {"id":"m","trait":"sneezer","look":"blob8","x":3.9,"y":0,"layer":3,"sneezeTarget":"f","coveredBy":["i"],"neighbors":["f","i","l"]}
   ]
 }

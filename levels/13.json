@@ -1,18 +1,13 @@
 {
   "id": 13,
   "hearts": 3,
-  "maxMoves": 4,
-  "par": 4,
+  "guide": "frog",
+  "par": 5,
   "monsters": [
-    {"id":"a","trait":"normal","look":"blob2","x":3.25,"y":1.86,"layer":9,"coveredBy":[],"neighbors":["c","f"]},
-    {"id":"b","trait":"normal","look":"blob8","x":1.3,"y":1.24,"layer":7,"coveredBy":[],"neighbors":["d","e","h"]},
-    {"id":"c","trait":"normal","look":"blob6","x":3.9,"y":1.24,"layer":8,"coveredBy":["a"],"neighbors":["a","f","j"]},
-    {"id":"d","trait":"sneezer","look":"blob3","x":0.65,"y":0.62,"layer":4,"sneezeTarget":"b","coveredBy":["b","h"],"neighbors":["b","e","g","h"]},
-    {"id":"e","trait":"sneezer","look":"blob4","x":1.95,"y":0.62,"layer":6,"sneezeTarget":"h","coveredBy":["b"],"neighbors":["b","d","f","h","i"]},
-    {"id":"f","trait":"normal","look":"blob1","x":3.25,"y":0.62,"layer":3,"coveredBy":["c"],"neighbors":["a","c","e","i","j"]},
-    {"id":"g","trait":"sneezer","look":"blob6","x":0,"y":0,"layer":0,"sneezeTarget":"d","coveredBy":["d"],"neighbors":["d","h"]},
-    {"id":"h","trait":"sneezer","look":"blob1","x":1.3,"y":0,"layer":5,"sneezeTarget":"g","coveredBy":["e"],"neighbors":["b","d","e","g","i"]},
-    {"id":"i","trait":"sneezer","look":"blob3","x":2.6,"y":0,"layer":2,"sneezeTarget":"e","coveredBy":["e","f"],"neighbors":["e","f","h","j"]},
-    {"id":"j","trait":"sneezer","look":"blob5","x":3.9,"y":0,"layer":1,"sneezeTarget":"i","coveredBy":["f"],"neighbors":["c","f","i"]}
+    {"id":"f","trait":"frog","look":"frog","x":0.65,"y":0.62,"layer":90,"hops":[{"x":3.25,"y":0.62,"covers":["c","d"],"neighbors":["c","d"]},{"x":1.95,"y":0.62,"covers":["b","c"],"neighbors":["b","c"]}],"coveredBy":[],"neighbors":["a","b"]},
+    {"id":"a","trait":"normal","look":"blob5","x":0,"y":0,"layer":0,"coveredBy":["f"],"neighbors":["f","b"]},
+    {"id":"b","trait":"normal","look":"blob3","x":1.3,"y":0,"layer":1,"coveredBy":["f"],"neighbors":["f","a","c"]},
+    {"id":"c","trait":"normal","look":"blob4","x":2.6,"y":0,"layer":2,"coveredBy":[],"neighbors":["b","d"]},
+    {"id":"d","trait":"normal","look":"blob8","x":3.9,"y":0,"layer":3,"coveredBy":[],"neighbors":["c"]}
   ]
 }

@@ -95,17 +95,23 @@ export function wear(store, hat) {
 
 // Records from the game with 40 levels: the same levels moved to other numbers. Nothing that was finished is lost.
 const MOVED = { 10: 13, 11: 15, 12: 17, 13: 22, 14: 16, 15: 18, 16: 25, 17: 24, 18: 27, 19: 28, 20: 32, 21: 34, 22: 35, 23: 37, 24: 38, 25: 42, 26: 52, 27: 54, 28: 56, 29: 62, 30: 66, 31: 44, 32: 45, 33: 47, 34: 57, 35: 48, 36: 59, 37: 64, 38: 68, 39: 72, 40: 75 };
+// 2026-12-28: the new ideas come much earlier (the rope was level 61, now 7). Old number: new number.
+const EARLIER = { 7: 9, 8: 17, 9: 18, 13: 36, 14: 35, 15: 28, 16: 24, 17: 29, 18: 25, 19: 37, 22: 41, 23: 22, 24: 31, 25: 42, 26: 38, 27: 32, 28: 44, 29: 46, 31: 13, 32: 48, 33: 14, 34: 33, 35: 34, 36: 39, 37: 51, 38: 45, 39: 52, 41: 26, 42: 53, 43: 27, 44: 8, 45: 23, 46: 43, 48: 49, 49: 54, 51: 15, 52: 56, 53: 16, 54: 57, 56: 61, 57: 59, 59: 62, 61: 7, 62: 63, 63: 19 };
+const now = (n) => EARLIER[n] ?? n;
 export function upgrade(store, levels) {
-  if (store.v === 3) return;
+  if (store.v === 4) return;
   const old = store.levels;
   store.levels = {};
-  store.gems = START;
-  for (const [n, row] of Object.entries(old)) {
-    const to = MOVED[n] ?? +n, level = levels[to - 1];
-    store.levels[to] = { tries: row.tries, mistakes: row.mistakes };
-    // Without a press to spare and without a mistake it can only have been perfect. Otherwise nobody knows: one star.
-    if (+n <= store.best) finish(store, to, level.maxMoves === level.par && !row.mistakes ? 3 : 1, false);
+  if (store.v === 3) for (const [n, row] of Object.entries(old)) store.levels[now(+n)] = row;
+  else {
+    store.gems = START;
+    for (const [n, row] of Object.entries(old)) {
+      const to = now(MOVED[n] ?? +n), level = levels[to - 1];
+      store.levels[to] = { tries: row.tries, mistakes: row.mistakes };
+      // Without a press to spare and without a mistake it can only have been perfect. Otherwise nobody knows: one star.
+      if (+n <= store.best) finish(store, to, level.maxMoves === level.par && !row.mistakes ? 3 : 1, false);
+    }
+    delete store.best;
   }
-  delete store.best;
-  store.v = 3;
+  store.v = 4;
 }

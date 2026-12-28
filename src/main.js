@@ -13,10 +13,11 @@ import { newPlayer, record, save, store } from "./store.js";
 
 // One short line per new thing; a level asks for it with "guide".
 const GUIDE = {
-  tap: "اضغط الوحش اللي ما فوقه أحد. الغامق عليه أحد!",
+  tap: "هدفك: طيّر الكومة كلها! ابدأ باللي فوق",
+  all: "طيّرهم كلهم! الغامق فوقه وحش، خلّه بعدين",
   sneezer: "أبو خشم يعطس، ويطيّر اللي قدام خشمه",
   chain: "عندك ضغطة وحدة! خشم على خشم؟ كلهم يطيرون",
-  taps: "ضغطاتك محدودة. دوّر أول كل سلسلة",
+  taps: "الرقم فوق هو ضغطاتك. طيّرهم كلهم قبل ما يخلص!",
   swallower: "الشفّاط ياكل واحد بعد كل ضغطة. طيّره قبل ما ياكل 3!",
   portal: "اللي على البوابة ينتقل للدائرة الثانية ويغطي اللي تحتها. اضغطه مرة ثانية ويطير",
   edges: "من هنا ما فيه تغميق. اللي حافته البيضا كاملة ما فوقه أحد",
@@ -30,7 +31,7 @@ const GUIDE = {
   hanger: "المعلّق ماسك حبله واحد تحت. إذا طار اللي ماسكه، يطيح على الدائرة",
   frog: "الضفدع ينط بعد كل ضغطة. الدائرة الخضرا مكانه الجاي",
   train: "قطار! اللي قدّام يسحب كل اللي وراه، حتى المغطّى",
-  mimic: "المقلّد يسوي مثل آخر وحش ضغطته. اضغط العطّاس وشف خشمه",
+  mimic: "المقلّد يسوي مثل آخر وحش ضغطته. اضغط أبو خشم وشف وش يصير",
   swinger: "اقطع الحبل بإصبعك! يتأرجح ويطيّر اللي قدامه",
 };
 const TRAITS = ["sneezer", "swallower", "boss", "bomb", "sticky", "hanger", "inflater", "frog", "lightSleeper", "train", "portal", "mimic", "swinger"];
@@ -90,7 +91,7 @@ function begin(nextLevel, number, hearts = nextLevel.hearts) {
   document.body.className = run ? "endless" : `w${worldOf(index) + 1}`;
   if (TRAITS.includes(level.guide)) store.met[level.guide] = true;
   save();
-  say(GUIDE[level.guide]);
+  say(lesson());
   showHearts();
   showStars();
   settleHype();
@@ -112,6 +113,12 @@ function start(i) {
   begin(levels[i], i + 1);
 }
 
+// The first two levels keep saying the goal and count down to it; later a new thing is explained once.
+function lesson() {
+  if (run || index > 1 || !game.moves) return GUIDE[level.guide];
+  if (index === 0 && game.moves === 1) return "كذا! طار، واللي تحته صار فوق. كمّل";
+  return game.here.size === 1 ? "باقي واحد!" : `كمّل، باقي ${game.here.size}`;
+}
 function say(text = "", soft = false) {
   $("guide").hidden = !text;
   $("guide").classList.toggle("soft", soft);
@@ -162,7 +169,7 @@ function showMoves() {
 // Level 1: the finger shows every press. A new monster: only the first press. The rest is for the player to solve.
 function pointFinger() {
   const { guide } = level;
-  const on = guide && !["taps", "big", "endless", "edges", "boss"].includes(guide) && !run && game.status === "playing" && (guide === "tap" || game.moves === 0);
+  const on = guide && !["all", "taps", "big", "endless", "edges", "boss"].includes(guide) && !run && game.status === "playing" && (guide === "tap" || game.moves === 0);
   view.point(!on ? null : guide === "swinger" ? level.monsters.find((m) => m.trait === "swinger").id : hint(game));
 }
 
@@ -176,7 +183,7 @@ function tap(id) {
     rocketed = true;
     pay(store, PRICES.rocket);
     markUsed(run, "rocket");
-    say(GUIDE[level.guide]);
+    say(lesson());
     countGems();
     react(rocket(game, id));
     showHelp();
@@ -209,6 +216,10 @@ function react(events, quiet = false) {
   if (hurt) {
     for (let i = 0; i < hurt && !run; i++) record(index + 1, "mistakes");
     view.after(end, () => { showHearts(true); sound("heart"); });
+  }
+  if (!run && game.status === "playing") {
+    if (index < HELPED && events.some((e) => e.type === "blocked")) say("هذا فوقه وحش! طيّر اللي فوقه أول");
+    else if (index < 2) say(lesson());
   }
   if (game.status === "playing" && !hurt && !quiet) welcome(end);
   if (run) return afterEndlessTap(end);
@@ -284,7 +295,7 @@ function showHelp() {
 $("press").onclick = () => { if (game.status === "playing") addPress(); };
 $("rocket").onclick = () => {
   if (game.status !== "playing") return;
-  if (armed) { armed = false; say(GUIDE[level.guide]); return showHelp(); }
+  if (armed) { armed = false; say(lesson()); return showHelp(); }
   if (!canUse(run, "rocket")) return say("الصاروخ مرة وحدة في الرحلة، واستخدمته", true);
   if (store.gems < PRICES.rocket) return poor(PRICES.rocket);
   armed = true;
@@ -512,7 +523,7 @@ let last = null; // where the finger was, to see a rope being cut
 $("stage").addEventListener("pointerdown", (e) => {
   unlock();
   last = [e.offsetX, e.offsetY];
-  if (idle >= TALK) say(GUIDE[level.guide]);
+  if (idle >= TALK) say(lesson());
   idle = 0;
   if (skip) { const go = skip; skip = null; return go(); } // no waiting: a tap skips the ending
   if (!game || !$("won").hidden) return;

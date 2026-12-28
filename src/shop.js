@@ -46,18 +46,20 @@ export const adReady = () => ready("gift");
 let wins = 0; // since the last ad of any kind
 export const countWin = () => { wins++; };
 
-let filling = false;
+let filling = false, playing = false;
 async function fill() { // one after the other: the first one also asks for consent
-  if (filling) return;
+  if (filling || playing) return;
   filling = true;
   for (const kind in got) if (!ready(kind) && !(kind === "break" && adFree(store)) && await loadAd(kind)) got[kind] = Date.now();
   filling = false;
 }
 async function play(kind) {
   got[kind] = -Infinity;
+  playing = true;
   hush(true);
   const seen = trial ? await pretend() : await playAd(kind);
   hush(false);
+  playing = false;
   wins = 0;
   fill();
   return seen;

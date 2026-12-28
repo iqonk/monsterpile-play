@@ -2,7 +2,7 @@
 import { keep, kept } from "./phone.js";
 
 const KEY = "monsterpile2";
-const fresh = () => ({ v: 3, gems: 15, sound: true, bed: true, buzz: true, levels: {}, met: {}, run: null, endlessBest: 0, hat: null, hats: [], rares: {}, lastRare: 0, boughtGems: 0, paid: [], restored: false });
+const fresh = () => ({ v: 4, gems: 15, sound: true, bed: true, buzz: true, levels: {}, met: {}, run: null, endlessBest: 0, hat: null, hats: [], rares: {}, lastRare: 0, boughtGems: 0, paid: [], restored: false });
 
 async function load() {
   try {

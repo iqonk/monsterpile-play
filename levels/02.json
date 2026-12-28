@@ -1,6 +1,7 @@
 {
   "id": 2,
   "hearts": 3,
+  "guide": "all",
   "par": 7,
   "monsters": [
     {"id":"a","trait":"normal","look":"blob5","x":0.65,"y":1.86,"layer":6,"coveredBy":[],"neighbors":["b","c"]},
