@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-png="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f1dfb8">
+<link rel="icon" href="art/blob2.svg">
+<title>MonsterPile</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="hud">
+<header>
+  <button id="home-button" class="ink" aria-label="القائمة"><svg viewBox="0 0 48 48"><path d="M7 25C13 19 18 14 24 8c6 5 11 11 17 17M12 22v18h24V22M20 40V29h8v11"/></svg></button>
+  <div id="number" aria-label="رقم المرحلة"></div>
+  <div id="hearts" role="img"></div>
+</header>
+<div id="stars" role="img" hidden></div>
+<div id="moves" role="img" hidden><svg viewBox="0 0 48 48"><path d="M19 27V9c0-6 9-6 9 0v14c8-1 13 2 13 8l-3 13H20C14 38 10 33 8 29c2-4 7-3 11 2"/></svg><b></b></div>
+<div id="hype" role="img"><i></i><svg viewBox="0 0 48 48"><path d="M25 3c2 9 14 14 14 27 0 9-7 15-15 15S9 39 9 30c0-6 4-9 6-14 2 2 3 4 4 7 4-5 6-11 6-20z"/><path d="M24 42c-5 0-8-3-8-8 0-4 4-6 6-10 4 4 10 6 10 11 0 4-3 7-8 7z"/></svg></div>
+<div id="health" role="img" hidden><i></i><b></b></div>
+<p id="guide" hidden></p>
+<footer>
+  <button id="restart" class="ink" aria-label="إعادة المرحلة"><svg viewBox="0 0 48 48"><path d="M38 25c0 9-7 14-14 14S10 33 10 25s6-14 14-14c5 0 9 2 12 6M37 7l0 11-11-1"/></svg></button>
+  <button id="rocket" class="ink" aria-label="صاروخ يطيّر أي وحش"><svg viewBox="0 0 48 48"><path d="M31 6c-11 3-17 11-17 21l7 7c10 0 18-6 21-17 1-5 1-9 0-11-2-1-6-1-11 0zM14 27l-7 2 6-9M21 34l-2 7 9-6M11 35l-5 7 7-4"/><circle cx="30" cy="17" r="4"/></svg><b class="price"></b></button>
+  <button id="press" class="ink" aria-label="ضغطة زيادة"><svg viewBox="0 0 48 48"><path d="M17 27V11c0-6 8-6 8 0v13c8-1 12 2 12 7l-3 11H19C13 37 10 33 8 29c2-3 6-2 9 2M37 6v12M31 12h12"/></svg><b class="price"></b></button>
+  <button id="hint" class="ink" aria-label="تلميح"><svg viewBox="0 0 48 48"><path d="M18 33c0-5-6-7-6-14 0-7 6-12 12-12s12 5 12 12c0 7-6 9-6 14zM19 39h10M21 43h6M21 20l3 5 3-5"/></svg><b class="price"></b></button>
+</footer>
+<span class="gems" role="img" aria-label="المجوهرات"><i></i><b></b></span>
+</div>
+
+<section id="home" hidden>
+  <div class="bar"><span class="gems" role="img" aria-label="المجوهرات"><i></i><b></b></span><button id="gear" class="ink" aria-label="الإعدادات"><svg viewBox="0 0 48 48"><path d="M8 14h20M36 14h5M8 25h6M22 25h19M8 36h17M33 36h8"/><circle cx="32" cy="14" r="4"/><circle cx="18" cy="25" r="4"/><circle cx="29" cy="36" r="4"/></svg></button></div>
+  <h1 id="title" aria-label="MonsterPile"></h1>
+  <div id="doors">
+    <button id="play" class="door"><svg viewBox="0 0 48 48"><path class="solid" d="M14 8c10 5 18 10 26 16-8 7-16 12-26 17z"/></svg><span>العب<small id="play-where"></small></span></button>
+    <button id="endless" class="door"><svg viewBox="0 0 48 48"><path d="M24 24c-5-8-9-10-13-10-5 0-8 5-8 10s3 10 8 10c4 0 8-2 13-10s9-10 13-10c5 0 8 5 8 10s-3 10-8 10c-4 0-8-2-13-10"/></svg><span>بلا نهاية<small id="endless-where"></small></span></button>
+    <button id="to-map" class="door small"><svg viewBox="0 0 48 48"><path d="M7 11l11-3 12 4 11-3v28l-11 3-12-4-11 3zM18 8v28M30 12v28"/></svg><span>العوالم</span></button>
+    <button id="to-wardrobe" class="door small"><svg viewBox="0 0 48 48"><path d="M5 38c12 5 26 5 38 0M12 37c0-10 3-22 8-27 5-3 10-1 12 5 2 7 3 14 4 22M13 29c8 3 15 3 22 0"/></svg><span>الملابس</span></button>
+    <button id="to-album" class="door small"><svg viewBox="0 0 48 48"><path d="M9 7h27c3 0 4 2 4 4v31H13c-3 0-4-2-4-4zM9 38c0-3 2-4 4-4h27M25 13l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z"/></svg><span>الألبوم</span></button>
+    <button id="to-shop" class="door small" hidden><svg viewBox="0 0 48 48"><path d="M9 21v20h30V21M20 41V29h9v12M6 19l5-11h26l5 11c-1 6-8 6-9 0-1 6-8 6-9 0-1 6-8 6-9 0-1 6-8 6-9 0z"/></svg><span>المتجر</span></button>
+  </div>
+</section>
+
+<section id="won" hidden>
+  <div id="won-stars"></div>
+  <div class="frame"><div id="won-scene" class="scene"></div></div>
+  <div id="won-rare" hidden></div>
+  <div class="row"><button id="won-map" class="ink" aria-label="العوالم"><svg viewBox="0 0 48 48"><path d="M7 11l11-3 12 4 11-3v28l-11 3-12-4-11 3zM18 8v28M30 12v28"/></svg></button><button id="next" class="ink" aria-label="المرحلة التالية"><svg viewBox="0 0 48 48"><path d="M9 25c10-2 19-1 29-1M27 12c4 5 7 8 12 12-5 4-8 7-11 13"/></svg></button><button id="won-again" class="ink" aria-label="مرة ثانية"><svg viewBox="0 0 48 48"><path d="M38 25c0 9-7 14-14 14S10 33 10 25s6-14 14-14c5 0 9 2 12 6M37 7l0 11-11-1"/></svg></button></div>
+  <div id="won-gems" hidden></div>
+  <button id="double" class="watch" hidden><svg viewBox="0 0 48 48"><path d="M6 11h36v24H6zM17 42h14"/><path class="solid" d="M20 17l11 6-11 6z"/></svg><span>ضاعفها بإعلان</span></button>
+</section>
+
+<dialog autofocus tabindex="-1" id="map" class="full">
+  <div class="bar"><button class="ink shut" aria-label="إغلاق"><svg viewBox="0 0 48 48"><path d="M12 12c8 8 15 15 24 24M36 11C28 20 20 28 12 37"/></svg></button><h2 id="world"></h2><span class="gems" role="img" aria-label="المجوهرات"><i></i><b></b></span></div>
+  <p id="tally"></p>
+  <div class="frame"><div id="scene" class="scene"></div></div>
+  <div class="pager"><button id="back" class="ink" aria-label="العالم السابق"><svg viewBox="0 0 48 48"><path d="M31 10c-5 5-9 9-14 14 5 5 9 9 13 14"/></svg></button><span id="dots"></span><button id="forth" class="ink" aria-label="العالم التالي"><svg viewBox="0 0 48 48"><path d="M17 10c5 5 9 9 14 14-5 5-9 9-13 14"/></svg></button></div>
+</dialog>
+
+<dialog autofocus tabindex="-1" id="wardrobe" class="full">
+  <div class="bar"><button class="ink shut" aria-label="إغلاق"><svg viewBox="0 0 48 48"><path d="M12 12c8 8 15 15 24 24M36 11C28 20 20 28 12 37"/></svg></button><h2>الملابس</h2><span class="gems" role="img" aria-label="المجوهرات"><i></i><b></b></span></div>
+  <p id="short" role="status"></p>
+  <div id="hats" class="cards"></div>
+</dialog>
+
+<dialog autofocus tabindex="-1" id="album" class="full">
+  <div class="bar"><button class="ink shut" aria-label="إغلاق"><svg viewBox="0 0 48 48"><path d="M12 12c8 8 15 15 24 24M36 11C28 20 20 28 12 37"/></svg></button><h2>الألبوم <small id="caught"></small></h2><span class="gems" role="img" aria-label="المجوهرات"><i></i><b></b></span></div>
+  <p>الزائر النادر يطلع فجأة ومعه ضغطة هدية. امسكه فيها وافُز بالمرحلة، ويصير لك.</p>
+  <div id="rares" class="cards"></div>
+</dialog>
+
+<dialog autofocus tabindex="-1" id="shop" class="full">
+  <div class="bar"><button class="ink shut" aria-label="إغلاق"><svg viewBox="0 0 48 48"><path d="M12 12c8 8 15 15 24 24M36 11C28 20 20 28 12 37"/></svg></button><h2>المتجر</h2><span class="gems" role="img" aria-label="المجوهرات"><i></i><b></b></span></div>
+  <p id="shop-says" role="status"></p>
+  <p id="no-breaks"></p>
+  <div id="deals"></div>
+  <div id="packs" class="cards"></div>
+  <button id="bring-back" class="plain">رجّع مشترياتي</button>
+  <p class="small-print">كل المراحل تنلعب بدون شراء. إذا أنت صغير، اسأل أهلك أول.</p>
+</dialog>
+
+<dialog autofocus tabindex="-1" id="treat">
+  <p>مجوهراتك ما تكفي. تبي تلميح مجاني؟</p>
+  <button id="treat-yes" class="watch"><svg viewBox="0 0 48 48"><path d="M6 11h36v24H6zM17 42h14"/><path class="solid" d="M20 17l11 6-11 6z"/></svg><span>شوف إعلان</span></button>
+  <button id="treat-no" class="quiet">لا، شكرًا</button>
+</dialog>
+
+<dialog autofocus tabindex="-1" id="fake-ad">
+  <p>إعلان تجريبي</p>
+  <p>بالآيفون يطلع هنا إعلان حقيقي</p>
+  <button class="quiet">اطلع قبل ما يخلص</button>
+</dialog>
+
+<dialog autofocus tabindex="-1" id="menu">
+  <div class="row">
+    <button id="sound" class="ink" aria-label="الصوت"><svg viewBox="0 0 48 48"><path d="M8 19h8l11-9v28l-11-9H8z"/><path class="on" d="M33 18c3 3 3 9 0 12M38 13c6 6 6 16 0 22"/><path class="off" d="M34 19l9 10M43 19l-9 10"/></svg></button>
+    <button id="bed" class="ink" aria-label="صوت الخلفية"><svg viewBox="0 0 48 48"><path d="M5 18h24c8 0 7-10 0-9M5 27h32c8 0 7 11-1 10M5 36h17"/><path class="off" d="M8 7l32 34"/></svg></button>
+    <button id="buzz" class="ink" aria-label="الاهتزاز"><svg viewBox="0 0 48 48"><path d="M17 9h14v30H17zM22 34h4"/><path class="on" d="M10 16v16M5 20v8M38 16v16M43 20v8"/><path class="off" d="M7 8l34 33"/></svg></button>
+    <button class="ink shut" aria-label="إغلاق"><svg viewBox="0 0 48 48"><path d="M12 12c8 8 15 15 24 24M36 11C28 20 20 28 12 37"/></svg></button>
+  </div>
+  <h2>دليل الوحوش</h2>
+  <div id="book"></div>
+  <button id="fresh">من البداية (يمسح المراحل)</button>
+  <a id="privacy" href="privacy.html">الخصوصية</a>
+</dialog>
+
+<dialog autofocus tabindex="-1" id="spent">
+  <p>قربت! ضغطة وحدة وتخلص</p>
+  <button id="one-more"><span>ضغطة زيادة</span> <b class="gem"></b></button>
+  <button id="one-more-ad" class="watch"><svg viewBox="0 0 48 48"><path d="M6 11h36v24H6zM17 42h14"/><path class="solid" d="M20 17l11 6-11 6z"/></svg><span>ضغطة بإعلان</span></button>
+  <button id="no-more" class="quiet">من جديد</button>
+</dialog>
+
+<dialog autofocus tabindex="-1" id="over">
+  <p>وصلت الكومة</p>
+  <b id="reached"></b>
+  <p id="verdict"></p>
+  <button id="again">مرة ثانية</button>
+  <button id="leave" class="quiet">القائمة</button>
+</dialog>
+
+<script type="module" src="src/main.js"></script>
+<script>navigator.serviceWorker?.register("sw.js").catch(() => {});</script>
+</body>
+</html>

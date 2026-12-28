@@ -1,0 +1,17 @@
+{
+  "id": 38,
+  "hearts": 3,
+  "maxMoves": 1,
+  "par": 1,
+  "monsters": [
+    {"id":"a","trait":"sneezer","look":"blob1","x":2.6,"y":2.6,"layer":0,"sneezeTarget":"b","coveredBy":[],"neighbors":["b","h"]},
+    {"id":"b","trait":"sneezer","look":"blob6","x":1.3,"y":2.6,"layer":0,"sneezeTarget":"c","coveredBy":[],"neighbors":["a","c","i"]},
+    {"id":"c","trait":"sneezer","look":"blob3","x":0,"y":2.6,"layer":0,"sneezeTarget":"d","coveredBy":[],"neighbors":["b","d"]},
+    {"id":"d","trait":"sneezer","look":"blob6","x":0,"y":1.3,"layer":0,"sneezeTarget":"e","coveredBy":[],"neighbors":["c","e","i"]},
+    {"id":"e","trait":"sneezer","look":"blob1","x":0,"y":0,"layer":0,"sneezeTarget":"f","coveredBy":[],"neighbors":["d","f"]},
+    {"id":"f","trait":"sneezer","look":"blob4","x":1.3,"y":0,"layer":0,"sneezeTarget":"g","coveredBy":[],"neighbors":["e","g","i"]},
+    {"id":"g","trait":"sneezer","look":"blob7","x":2.6,"y":0,"layer":0,"sneezeTarget":"h","coveredBy":[],"neighbors":["f","h"]},
+    {"id":"h","trait":"sneezer","look":"blob4","x":2.6,"y":1.3,"layer":0,"sneezeTarget":"i","coveredBy":[],"neighbors":["a","g","i"]},
+    {"id":"i","trait":"lightSleeper","look":"blob1","x":1.3,"y":1.3,"layer":0,"wakeAfter":2,"coveredBy":[],"neighbors":["b","d","f","h"]}
+  ]
+}

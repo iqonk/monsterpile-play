@@ -1,0 +1,11 @@
+{
+  "id": 34,
+  "hearts": 3,
+  "guide": "lightSleeper",
+  "par": 3,
+  "monsters": [
+    {"id":"x","trait":"normal","look":"blob4","x":0.65,"y":0.62,"layer":1,"coveredBy":[],"neighbors":["s"]},
+    {"id":"s","trait":"lightSleeper","look":"blob2","x":0,"y":0,"layer":0,"wakeAfter":2,"coveredBy":["x"],"neighbors":["x","a"]},
+    {"id":"a","trait":"normal","look":"blob6","x":-1.3,"y":0,"layer":0,"coveredBy":[],"neighbors":["s"]}
+  ]
+}

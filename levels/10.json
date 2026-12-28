@@ -1,0 +1,20 @@
+{
+  "id": 10,
+  "hearts": 3,
+  "guide": "boss",
+  "maxMoves": 7,
+  "par": 4,
+  "boss": {"every":3,"health":8},
+  "monsters": [
+    {"id":"a","trait":"sneezer","look":"blob1","x":3.25,"y":1.86,"layer":9,"sneezeTarget":"b","wave":2,"coveredBy":[],"neighbors":["b","c","f"]},
+    {"id":"b","trait":"sneezer","look":"blob7","x":2.6,"y":1.24,"layer":7,"sneezeTarget":"f","wave":1,"coveredBy":["a"],"neighbors":["a","c","e","f","i"]},
+    {"id":"c","trait":"sneezer","look":"blob4","x":3.9,"y":1.24,"layer":8,"sneezeTarget":"a","wave":2,"coveredBy":["a"],"neighbors":["a","b","f","j"]},
+    {"id":"d","trait":"normal","look":"blob6","x":0.65,"y":0.62,"layer":1,"coveredBy":["g"],"neighbors":["e","g","h"]},
+    {"id":"e","trait":"normal","look":"blob5","x":1.95,"y":0.62,"layer":6,"wave":1,"coveredBy":["b"],"neighbors":["b","d","f","h","i"]},
+    {"id":"f","trait":"sneezer","look":"blob6","x":3.25,"y":0.62,"layer":3,"sneezeTarget":"i","coveredBy":["b","c","i"],"neighbors":["a","b","c","e","i","j"]},
+    {"id":"g","trait":"normal","look":"blob8","x":0,"y":0,"layer":5,"coveredBy":[],"neighbors":["d","h"]},
+    {"id":"h","trait":"normal","look":"blob3","x":1.3,"y":0,"layer":0,"coveredBy":["d","e"],"neighbors":["d","e","g","i"]},
+    {"id":"i","trait":"normal","look":"blob8","x":2.6,"y":0,"layer":4,"coveredBy":["e"],"neighbors":["b","e","f","h","j"]},
+    {"id":"j","trait":"normal","look":"blob5","x":3.9,"y":0,"layer":2,"coveredBy":["f"],"neighbors":["c","f","i"]}
+  ]
+}

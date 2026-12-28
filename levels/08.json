@@ -1,0 +1,14 @@
+{
+  "id": 8,
+  "hearts": 3,
+  "guide": "swallower",
+  "par": 4,
+  "monsters": [
+    {"id":"x","trait":"normal","look":"blob8","x":0.65,"y":0.62,"layer":3,"coveredBy":[],"neighbors":["w","c","b"]},
+    {"id":"w","trait":"swallower","look":"blob7","x":0,"y":0,"layer":2,"fullAfter":3,"coveredBy":["x"],"neighbors":["x","a","c","b"],"bigCovers":["a","c","b"],"eats":["a","c","b"]},
+    {"id":"a","trait":"normal","look":"blob1","x":-1.3,"y":0,"layer":0,"coveredBy":["c"],"neighbors":["w","c"]},
+    {"id":"c","trait":"normal","look":"blob6","x":-0.65,"y":0.62,"layer":1,"coveredBy":["w"],"neighbors":["x","w","a"]},
+    {"id":"b","trait":"normal","look":"blob3","x":1.3,"y":0,"layer":0,"coveredBy":["x"],"neighbors":["x","w","d"]},
+    {"id":"d","trait":"normal","look":"blob5","x":2.6,"y":0,"layer":0,"coveredBy":[],"neighbors":["b"]}
+  ]
+}

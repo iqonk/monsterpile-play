@@ -1,0 +1,22 @@
+{
+  "id": 40,
+  "hearts": 3,
+  "maxMoves": 7,
+  "par": 6,
+  "boss": {"every":3,"health":16},
+  "monsters": [
+    {"id":"a","trait":"normal","look":"blob4","x":1.95,"y":1.86,"layer":11,"wave":2,"coveredBy":[],"neighbors":["b","d","e","h"]},
+    {"id":"b","trait":"frog","look":"frog","x":3.25,"y":1.86,"layer":90,"hops":[{"x":1.3,"y":2.48,"covers":["a"],"neighbors":["a","d"]},{"x":2.6,"y":2.48,"covers":["a"],"neighbors":["a","e"]}],"coveredBy":[],"neighbors":["a","e","f","i"]},
+    {"id":"c","trait":"normal","look":"blob6","x":0,"y":1.24,"layer":6,"coveredBy":[],"neighbors":["d","g","j"]},
+    {"id":"d","trait":"normal","look":"blob8","x":1.3,"y":1.24,"layer":10,"wave":2,"coveredBy":["a"],"neighbors":["a","c","e","g","h","k"]},
+    {"id":"e","trait":"bomb","look":"bomb","x":2.6,"y":1.24,"layer":5,"coveredBy":["a","b","h","i"],"neighbors":["a","b","d","f","h","i","l"]},
+    {"id":"f","trait":"bomb","look":"bomb","x":3.9,"y":1.24,"layer":9,"wave":1,"coveredBy":["b"],"neighbors":["b","e","i","m"]},
+    {"id":"g","trait":"normal","look":"blob3","x":0.65,"y":0.62,"layer":3,"coveredBy":["c","d","k"],"neighbors":["c","d","h","j","k"]},
+    {"id":"h","trait":"normal","look":"blob2","x":1.95,"y":0.62,"layer":7,"coveredBy":["d"],"neighbors":["a","d","e","g","i","k","l"]},
+    {"id":"i","trait":"sneezer","look":"blob5","x":3.25,"y":0.62,"layer":8,"sneezeTarget":"m","wave":1,"coveredBy":["f"],"neighbors":["b","e","f","h","l","m"]},
+    {"id":"j","trait":"normal","look":"blob4","x":0,"y":0,"layer":2,"coveredBy":["g"],"neighbors":["c","g","k"]},
+    {"id":"k","trait":"normal","look":"blob7","x":1.3,"y":0,"layer":4,"coveredBy":["h"],"neighbors":["d","g","h","j","l"]},
+    {"id":"l","trait":"sneezer","look":"blob3","x":2.6,"y":0,"layer":1,"sneezeTarget":"h","coveredBy":["h","i"],"neighbors":["e","h","i","k","m"]},
+    {"id":"m","trait":"sneezer","look":"blob2","x":3.9,"y":0,"layer":0,"sneezeTarget":"l","coveredBy":["i"],"neighbors":["f","i","l"]}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": 11,
+  "hearts": 3,
+  "guide": "bomb",
+  "maxMoves": 2,
+  "par": 2,
+  "monsters": [
+    {"id":"b","trait":"bomb","look":"bomb","x":0.65,"y":0.62,"layer":3,"coveredBy":[],"neighbors":["e","a","c"]},
+    {"id":"e","trait":"normal","look":"blob3","x":1.95,"y":0.62,"layer":4,"coveredBy":[],"neighbors":["b","c","d"]},
+    {"id":"a","trait":"normal","look":"blob1","x":0,"y":0,"layer":0,"coveredBy":["b"],"neighbors":["b","c"]},
+    {"id":"c","trait":"normal","look":"blob7","x":1.3,"y":0,"layer":1,"coveredBy":["b","e"],"neighbors":["b","e","a","d"]},
+    {"id":"d","trait":"normal","look":"blob6","x":2.6,"y":0,"layer":2,"coveredBy":["e"],"neighbors":["e","c"]}
+  ]
+}

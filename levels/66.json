@@ -1,0 +1,22 @@
+{
+  "id": 66,
+  "hearts": 3,
+  "maxMoves": 8,
+  "par": 8,
+  "monsters": [
+    {"id":"a","trait":"normal","look":"blob5","x":0,"y":2.48,"layer":13,"coveredBy":[],"neighbors":["b","d"]},
+    {"id":"b","trait":"lightSleeper","look":"blob8","x":0.65,"y":1.86,"layer":12,"wakeAfter":2,"coveredBy":["a"],"neighbors":["a","d","e","h"]},
+    {"id":"c","trait":"normal","look":"blob2","x":3.25,"y":1.86,"layer":11,"coveredBy":[],"neighbors":["f","g","j"]},
+    {"id":"d","trait":"sneezer","look":"blob1","x":0,"y":1.24,"layer":8,"sneezeTarget":"b","coveredBy":["b"],"neighbors":["a","b","e","h","k"]},
+    {"id":"e","trait":"sticky","look":"blob4","x":1.3,"y":1.24,"layer":9,"stuckTo":"k","coveredBy":["b"],"neighbors":["b","d","f","h","i","l"]},
+    {"id":"f","trait":"swallower","look":"blob3","x":2.6,"y":1.24,"layer":10,"coveredBy":["c"],"neighbors":["c","e","g","i","j","m"],"bigCovers":["e","g","i","j","m"],"fullAfter":3,"eats":["i","e","g","j","m"]},
+    {"id":"g","trait":"sneezer","look":"blob7","x":3.9,"y":1.24,"layer":7,"sneezeTarget":"n","coveredBy":["c"],"neighbors":["c","f","j","n"]},
+    {"id":"h","trait":"sneezer","look":"blob6","x":0.65,"y":0.62,"layer":3,"sneezeTarget":"d","coveredBy":["d","e","k"],"neighbors":["b","d","e","i","k","l"]},
+    {"id":"i","trait":"inflater","look":"blob7","x":1.95,"y":0.62,"layer":5,"inflateAfter":2,"coveredBy":["e","f"],"neighbors":["e","f","h","j","l","m"],"inflateCovers":["e","f","h","j","l","m"]},
+    {"id":"j","trait":"sneezer","look":"blob6","x":3.25,"y":0.62,"layer":6,"sneezeTarget":"g","coveredBy":["f","g"],"neighbors":["c","f","g","i","m","n"]},
+    {"id":"k","trait":"sticky","look":"blob4","x":0,"y":0,"layer":4,"stuckTo":"e","coveredBy":[],"neighbors":["d","h","l"]},
+    {"id":"l","trait":"sneezer","look":"blob1","x":1.3,"y":0,"layer":1,"sneezeTarget":"m","coveredBy":["h","i"],"neighbors":["e","h","i","k","m"]},
+    {"id":"m","trait":"sneezer","look":"blob4","x":2.6,"y":0,"layer":0,"sneezeTarget":"j","coveredBy":["i","j"],"neighbors":["f","i","j","l","n"]},
+    {"id":"n","trait":"normal","look":"blob2","x":3.9,"y":0,"layer":2,"coveredBy":["j"],"neighbors":["g","j","m"]}
+  ]
+}

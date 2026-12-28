@@ -1,0 +1,14 @@
+{
+  "id": 21,
+  "hearts": 3,
+  "guide": "hanger",
+  "par": 6,
+  "monsters": [
+    {"id":"o","trait":"normal","look":"blob4","x":0,"y":0.62,"layer":3,"coveredBy":[],"neighbors":["a","b"]},
+    {"id":"a","trait":"normal","look":"blob2","x":-0.65,"y":0,"layer":0,"coveredBy":["o"],"neighbors":["o","b"]},
+    {"id":"b","trait":"normal","look":"blob1","x":0.65,"y":0,"layer":1,"coveredBy":["o"],"neighbors":["o","a","c"]},
+    {"id":"c","trait":"normal","look":"blob3","x":1.95,"y":0,"layer":2,"coveredBy":[],"neighbors":["b","d"]},
+    {"id":"d","trait":"normal","look":"blob5","x":3.25,"y":0,"layer":1,"coveredBy":[],"neighbors":["c"]},
+    {"id":"h","trait":"normal","look":"blob7","x":2.6,"y":2.1,"layer":95,"heldBy":"o","fall":{"x":2.6,"y":0.62,"covers":["c","d"],"neighbors":["c","d"]},"coveredBy":[],"neighbors":[]}
+  ]
+}

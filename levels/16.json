@@ -1,0 +1,12 @@
+{
+  "id": 16,
+  "hearts": 3,
+  "guide": "sticky",
+  "par": 3,
+  "monsters": [
+    {"id":"c","trait":"normal","look":"blob2","x":-0.65,"y":0.62,"layer":2,"coveredBy":[],"neighbors":["a"]},
+    {"id":"d","trait":"normal","look":"blob3","x":1.95,"y":0.62,"layer":2,"coveredBy":[],"neighbors":["b"]},
+    {"id":"a","trait":"sticky","look":"blob6","x":0,"y":0,"layer":0,"stuckTo":"b","coveredBy":["c"],"neighbors":["c","b"]},
+    {"id":"b","trait":"sticky","look":"blob7","x":1.3,"y":0,"layer":0,"stuckTo":"a","coveredBy":["d"],"neighbors":["d","a"]}
+  ]
+}

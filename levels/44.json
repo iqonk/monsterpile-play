@@ -1,0 +1,13 @@
+{
+  "id": 44,
+  "hearts": 3,
+  "guide": "portal",
+  "par": 6,
+  "monsters": [
+    {"id":"p","trait":"normal","look":"blob3","x":0.65,"y":0.62,"layer":2,"portal":{"x":3.25,"y":0.62,"covers":["c","d"],"neighbors":["c","d"]},"coveredBy":[],"neighbors":["a","b"]},
+    {"id":"a","trait":"normal","look":"blob1","x":0,"y":0,"layer":0,"coveredBy":["p"],"neighbors":["p","b"]},
+    {"id":"b","trait":"normal","look":"blob5","x":1.3,"y":0,"layer":1,"coveredBy":["p"],"neighbors":["p","a","c"]},
+    {"id":"c","trait":"normal","look":"blob7","x":2.6,"y":0,"layer":0,"coveredBy":[],"neighbors":["b","d"]},
+    {"id":"d","trait":"normal","look":"blob2","x":3.9,"y":0,"layer":0,"coveredBy":[],"neighbors":["c"]}
+  ]
+}
